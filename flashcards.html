@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一年级汉字学习卡片</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe4d6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #ff6b35;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .header p {
+            color: #888;
+            margin-top: 10px;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            color: white;
+        }
+        .btn-secondary {
+            background: white;
+            color: #ff6b35;
+            border: 2px solid #ff6b35;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+        }
+        .print-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #ff6b35, #ff8c42, #ffb88c);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #ffb88c;
+        }
+        .card-char {
+            font-size: 4em;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+            line-height: 1.2;
+        }
+        .card-pinyin {
+            color: #ff6b35;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        .card-strokes {
+            color: #888;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+        .card-words {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 10px;
+            line-height: 1.6;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+        }
+        .group-title {
+            text-align: center;
+            color: #ff6b35;
+            font-size: 1.5em;
+            margin: 40px 0 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        @media print {
+            body {
+                background: white;
+                padding: 10px;
+            }
+            .controls, .header {
+                display: none;
+            }
+            .card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            .cards-container {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+            }
+            .group-title {
+                break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 一年级汉字学习卡片</h1>
+        <p>200个常用汉字 · 卡通可爱风格 · 可打印</p>
+    </div>
+    
+    <div class="controls">
+        <button class="btn btn-secondary" onclick="filterGroup(0)">全部</button>
+        <button class="btn btn-secondary" onclick="filterGroup(1)">第1-4组</button>
+        <button class="btn btn-secondary" onclick="filterGroup(2)">第5-8组</button>
+        <button class="btn btn-secondary" onclick="filterGroup(3)">第9-12组</button>
+        <button class="btn btn-secondary" onclick="filterGroup(4)">第13-16组</button>
+        <button class="btn btn-secondary" onclick="filterGroup(5)">第17-20组</button>
+        <button class="btn print-btn" onclick="window.print()">🖨️ 打印全部</button>
+    </div>
+
+    <div id="cards"></div>
+
+    <script>
+        const cards = [
+            // 第一组
+            {char: '人', pinyin: 'rén', strokes: '2画', words: '大人、人们'},
+            {char: '大', pinyin: 'dà', strokes: '3画', words: '大小、大家'},
+            {char: '小', pinyin: 'xiǎo', strokes: '3画', words: '大小、很小'},
+            {char: '上', pinyin: 'shàng', strokes: '3画', words: '上面、上学'},
+            {char: '下', pinyin: 'xià', strokes: '3画', words: '下面、下雨'},
+            {char: '中', pinyin: 'zhōng', strokes: '4画', words: '中间、中国'},
+            {char: '来', pinyin: 'lái', strokes: '7画', words: '来了、来往'},
+            {char: '不', pinyin: 'bù', strokes: '4画', words: '不是、不好'},
+            {char: '和', pinyin: 'hé', strokes: '8画', words: '和平、你和'},
+            {char: '有', pinyin: 'yǒu', strokes: '6画', words: '有没有、有人'},
+            // 第二组
+            {char: '我', pinyin: 'wǒ', strokes: '7画', words: '我们、我的'},
+            {char: '你', pinyin: 'nǐ', strokes: '7画', words: '你好、你的'},
+            {char: '他', pinyin: 'tā', strokes: '5画', words: '他是、他的'},
+            {char: '她', pinyin: 'tā', strokes: '5画', words: '她的、她是'},
+            {char: '们', pinyin: 'men', strokes: '5画', words: '我们、朋友们'},
+            {char: '好', pinyin: 'hǎo', strokes: '6画', words: '好人、你好'},
+            {char: '这', pinyin: 'zhè', strokes: '7画', words: '这个、这里'},
+            {char: '那', pinyin: 'nà', strokes: '6画', words: '那个、那里'},
+            {char: '么', pinyin: 'me', strokes: '3画', words: '什么、怎么'},
+            {char: '什', pinyin: 'shén', strokes: '4画', words: '什么'},
+            // 第三组
+            {char: '吗', pinyin: 'ma', strokes: '3画', words: '好吗、行吗'},
+            {char: '在', pinyin: 'zài', strokes: '6画', words: '在家、现在'},
+            {char: '里', pinyin: 'lǐ', strokes: '7画', words: '这里、那里'},
+            {char: '年', pinyin: 'nián', strokes: '6画', words: '去年今年'},
+            {char: '家', pinyin: 'jiā', strokes: '10画', words: '家人、回家'},
+            {char: '后', pinyin: 'hòu', strokes: '6画', words: '后面、以后'},
+            {char: '前', pinyin: 'qián', strokes: '9画', words: '前面、以前'},
+            {char: '地', pinyin: 'de/dì', strokes: '6画', words: '土地、地方'},
+            {char: '它', pinyin: 'tā', strokes: '5画', words: '它的、它是谁'},
+            {char: '看', pinyin: 'kàn', strokes: '9画', words: '看书、看见'},
+            // 第四组
+            {char: '听', pinyin: 'tīng', strokes: '7画', words: '听歌、听见'},
+            {char: '想', pinyin: 'xiǎng', strokes: '13画', words: '想到、想要'},
+            {char: '说', pinyin: 'shuō', strokes: '9画', words: '说话、听说'},
+            {char: '写', pinyin: 'xiě', strokes: '5画', words: '写字、写作业'},
+            {char: '做', pinyin: 'zuò', strokes: '11画', words: '做事、做饭'},
+            {char: '用', pinyin: 'yòng', strokes: '5画', words: '使用、有用'},
+            {char: '起', pinyin: 'qǐ', strokes: '10画', words: '起来、起床'},
+            {char: '去', pinyin: 'qù', strokes: '5画', words: '出去、去玩'},
+            {char: '过', pinyin: 'guò', strokes: '6画', words: '过去、来过'},
+            {char: '进', pinyin: 'jìn', strokes: '7画', words: '进来、进门'},
+            // 第五组
+            {char: '回', pinyin: 'huí', strokes: '6画', words: '回家、回来'},
+            {char: '天', pinyin: 'tiān', strokes: '4画', words: '天天、今天'},
+            {char: '地', pinyin: 'dì', strokes: '6画', words: '天地、地方'},
+            {char: '日', pinyin: 'rì', strokes: '4画', words: '日子、今日'},
+            {char: '月', pinyin: 'yuè', strokes: '4画', words: '月亮、一个月'},
+            {char: '水', pinyin: 'shuǐ', strokes: '4画', words: '水里、水果'},
+            {char: '火', pinyin: 'huǒ', strokes: '4画', words: '火车、大火'},
+            {char: '木', pinyin: 'mù', strokes: '4画', words: '木头、树木'},
+            {char: '土', pinyin: 'tǔ', strokes: '3画', words: '土地、泥土'},
+            {char: '金', pinyin: 'jīn', strokes: '8画', words: '黄金、金色'},
+            // 第六组
+            {char: '山', pinyin: 'shān', strokes: '3画', words: '大山、山上'},
+            {char: '石', pinyin: 'shí', strokes: '5画', words: '石头、石子'},
+            {char: '田', pinyin: 'tián', strokes: '5画', words: '田野、水田'},
+            {char: '林', pinyin: 'lín', strokes: '8画', words: '森林、树林'},
+            {char: '虫', pinyin: 'chóng', strokes: '6画', words: '虫子、小虫'},
+            {char: '鱼', pinyin: 'yú', strokes: '8画', words: '鱼儿、鱼虾'},
+            {char: '鸟', pinyin: 'niǎo', strokes: '5画', words: '小鸟、鸟儿'},
+            {char: '马', pinyin: 'mǎ', strokes: '3画', words: '小马、大马'},
+            {char: '牛', pinyin: 'niú', strokes: '4画', words: '水牛、黄牛'},
+            {char: '羊', pinyin: 'yáng', strokes: '6画', words: '小羊、山羊'},
+            // 第七组
+            {char: '猪', pinyin: 'zhū', strokes: '11画', words: '小猪、生猪'},
+            {char: '鸡', pinyin: 'jī', strokes: '7画', words: '小鸡、公鸡'},
+            {char: '鸭', pinyin: 'yā', strokes: '10画', words: '鸭子、小鸭'},
+            {char: '花', pinyin: 'huā', strokes: '7画', words: '花儿、开花'},
+            {char: '草', pinyin: 'cǎo', strokes: '9画', words: '小草、青草'},
+            {char: '叶', pinyin: 'yè', strokes: '5画', words: '叶子、树叶'},
+            {char: '果', pinyin: 'guǒ', strokes: '8画', words: '水果、果实'},
+            {char: '多', pinyin: 'duō', strokes: '6画', words: '多少、很多'},
+            {char: '少', pinyin: 'shǎo', strokes: '4画', words: '多少、很少'},
+            {char: '长', pinyin: 'cháng/zhǎng', strokes: '4画', words: '很长、长大'},
+            // 第八组
+            {char: '短', pinyin: 'duǎn', strokes: '12画', words: '长短、短了'},
+            {char: '高', pinyin: 'gāo', strokes: '10画', words: '高低、很高'},
+            {char: '远', pinyin: 'yuǎn', strokes: '7画', words: '远近、很远'},
+            {char: '快', pinyin: 'kuài', strokes: '7画', words: '快乐、很快'},
+            {char: '慢', pinyin: 'màn', strokes: '14画', words: '快慢、很慢'},
+            {char: '左', pinyin: 'zuǒ', strokes: '5画', words: '左边、左手'},
+            {char: '右', pinyin: 'yòu', strokes: '5画', words: '右边、右手'},
+            {char: '好', pinyin: 'hǎo', strokes: '6画', words: '好处、很好'},
+            {char: '坏', pinyin: 'huài', strokes: '7画', words: '好坏、坏了'},
+            {char: '新', pinyin: 'xīn', strokes: '13画', words: '新旧、新闻'},
+            // 第九组
+            {char: '旧', pinyin: 'jiù', strokes: '5画', words: '新旧、旧的'},
+            {char: '吃', pinyin: 'chī', strokes: '6画', words: '吃饭、吃菜'},
+            {char: '喝', pinyin: 'hē', strokes: '12画', words: '喝水、喝茶'},
+            {char: '跑', pinyin: 'pǎo', strokes: '12画', words: '跑步、跑快'},
+            {char: '跳', pinyin: 'tiào', strokes: '13画', words: '跳高、跳舞'},
+            {char: '坐', pinyin: 'zuò', strokes: '7画', words: '坐下、坐好'},
+            {char: '立', pinyin: 'lì', strokes: '5画', words: '站立、立正'},
+            {char: '走', pinyin: 'zǒu', strokes: '7画', words: '走路、走了'},
+            {char: '笑', pinyin: 'xiào', strokes: '10画', words: '笑声、玩笑'},
+            {char: '哭', pinyin: 'kū', strokes: '10画', words: '哭闹、哭了'},
+            // 第十组
+            {char: '找', pinyin: 'zhǎo', strokes: '7画', words: '找到、寻找'},
+            {char: '给', pinyin: 'gěi', strokes: '9画', words: '给你、送给'},
+            {char: '拿', pinyin: 'ná', strokes: '10画', words: '拿来、拿好'},
+            {char: '放', pinyin: 'fàng', strokes: '8画', words: '放下、放开'},
+            {char: '爸', pinyin: 'bà', strokes: '8画', words: '爸爸'},
+            {char: '妈', pinyin: 'mā', strokes: '6画', words: '妈妈'},
+            {char: '爷', pinyin: 'yé', strokes: '6画', words: '爷爷'},
+            {char: '奶', pinyin: 'nǎi', strokes: '5画', words: '奶奶'},
+            {char: '哥', pinyin: 'gē', strokes: '10画', words: '哥哥'},
+            {char: '姐', pinyin: 'jiě', strokes: '8画', words: '姐姐'},
+            // 第十一组
+            {char: '弟', pinyin: 'dì', strokes: '7画', words: '弟弟'},
+            {char: '妹', pinyin: 'mèi', strokes: '8画', words: '妹妹'},
+            {char: '文', pinyin: 'wén', strokes: '4画', words: '文字、作文'},
+            {char: '具', pinyin: 'jù', strokes: '8画', words: '文具、玩具'},
+            {char: '书', pinyin: 'shū', strokes: '4画', words: '书本、看书'},
+            {char: '本', pinyin: 'běn', strokes: '5画', words: '课本、本子'},
+            {char: '笔', pinyin: 'bǐ', strokes: '10画', words: '铅笔、毛笔'},
+            {char: '橡', pinyin: 'xiàng', strokes: '15画', words: '橡皮'},
+            {char: '刀', pinyin: 'dāo', strokes: '2画', words: '小刀、刀片'},
+            {char: '尺', pinyin: 'chǐ', strokes: '4画', words: '尺子、直尺'},
+            // 第十二组
+            {char: '教', pinyin: 'jiào', strokes: '11画', words: '教室、教育'},
+            {char: '室', pinyin: 'shì', strokes: '9画', words: '教室、实验室'},
+            {char: '同', pinyin: 'tóng', strokes: '6画', words: '同学、同样'},
+            {char: '学', pinyin: 'xué', strokes: '8画', words: '学习、学校'},
+            {char: '老', pinyin: 'lǎo', strokes: '6画', words: '老师、老人'},
+            {char: '校', pinyin: 'xiào', strokes: '10画', words: '学校、校园'},
+            {char: '医', pinyin: 'yī', strokes: '7画', words: '医院、医生'},
+            {char: '院', pinyin: 'yuàn', strokes: '9画', words: '医院、院子'},
+            {char: '公', pinyin: 'gōng', strokes: '4画', words: '公园、公共'},
+            {char: '园', pinyin: 'yuán', strokes: '13画', words: '公园、园子'},
+            // 第十三组
+            {char: '商', pinyin: 'shāng', strokes: '11画', words: '商场、商店'},
+            {char: '店', pinyin: 'diàn', strokes: '8画', words: '商店、书店'},
+            {char: '汽', pinyin: 'qì', strokes: '7画', words: '汽车、汽油'},
+            {char: '车', pinyin: 'chē', strokes: '4画', words: '汽车、火车'},
+            {char: '飞', pinyin: 'fēi', strokes: '3画', words: '飞机、飞鸟'},
+            {char: '机', pinyin: 'jī', strokes: '6画', words: '飞机、手机'},
+            {char: '船', pinyin: 'chuán', strokes: '11画', words: '坐船、船儿'},
+            {char: '路', pinyin: 'lù', strokes: '13画', words: '走路、道路'},
+            {char: '桥', pinyin: 'qiáo', strokes: '10画', words: '大桥、石桥'},
+            {char: '河', pinyin: 'hé', strokes: '8画', words: '小河、河流'},
+            // 第十四组
+            {char: '海', pinyin: 'hǎi', strokes: '10画', words: '大海、海边'},
+            {char: '城', pinyin: 'chéng', strokes: '9画', words: '城市、城里'},
+            {char: '市', pinyin: 'shì', strokes: '5画', words: '城市、市场'},
+            {char: '乡', pinyin: 'xiāng', strokes: '3画', words: '乡村、故乡'},
+            {char: '村', pinyin: 'cūn', strokes: '7画', words: '农村、村子'},
+            {char: '一', pinyin: 'yī', strokes: '1画', words: '一个、第一'},
+            {char: '二', pinyin: 'èr', strokes: '2画', words: '二十、二是'},
+            {char: '三', pinyin: 'sān', strokes: '3画', words: '三个、三次'},
+            {char: '四', pinyin: 'sì', strokes: '5画', words: '四个、四季'},
+            {char: '五', pinyin: 'wǔ', strokes: '4画', words: '五个、五月'},
+            // 第十五组
+            {char: '六', pinyin: 'liù', strokes: '4画', words: '六个、六月'},
+            {char: '七', pinyin: 'qī', strokes: '2画', words: '七个、七夕'},
+            {char: '八', pinyin: 'bā', strokes: '2画', words: '八个、八月'},
+            {char: '九', pinyin: 'jiǔ', strokes: '2画', words: '十个、九个'},
+            {char: '十', pinyin: 'shí', strokes: '2画', words: '十个、十年'},
+            {char: '个', pinyin: 'gè', strokes: '3画', words: '一个、这个'},
+            {char: '只', pinyin: 'zhī', strokes: '5画', words: '一只、只鸟'},
+            {char: '片', pinyin: 'piàn', strokes: '4画', words: '一片、卡片'},
+            {char: '张', pinyin: 'zhāng', strokes: '7画', words: '一张、纸张'},
+            {char: '条', pinyin: 'tiáo', strokes: '7画', words: '一条、条件'},
+            // 第十六组
+            {char: '今', pinyin: 'jīn', strokes: '4画', words: '今天、今日'},
+            {char: '明', pinyin: 'míng', strokes: '8画', words: '明天、明亮'},
+            {char: '昨', pinyin: 'zuó', strokes: '9画', words: '昨天、昨日'},
+            {char: '天', pinyin: 'tiān', strokes: '4画', words: '昨天、今天'},
+            {char: '早', pinyin: 'zǎo', strokes: '6画', words: '早上、早晨'},
+            {char: '晨', pinyin: 'chén', strokes: '11画', words: '早晨、凌晨'},
+            {char: '午', pinyin: 'wǔ', strokes: '4画', words: '中午、上午'},
+            {char: '晚', pinyin: 'wǎn', strokes: '12画', words: '晚上、晚安'},
+            {char: '春', pinyin: 'chūn', strokes: '9画', words: '春天、春季'},
+            {char: '夏', pinyin: 'xià', strokes: '10画', words: '夏天、夏季'},
+            // 第十七组
+            {char: '秋', pinyin: 'qiū', strokes: '9画', words: '秋天、秋季'},
+            {char: '冬', pinyin: 'dōng', strokes: '5画', words: '冬天、冬季'},
+            {char: '年', pinyin: 'nián', strokes: '6画', words: '去年、一年'},
+            {char: '月', pinyin: 'yuè', strokes: '4画', words: '一个月、月份'},
+            {char: '日', pinyin: 'rì', strokes: '4画', words: '日子、日期'},
+            {char: '星', pinyin: 'xīng', strokes: '9画', words: '星星、明星'},
+            {char: '期', pinyin: 'qī', strokes: '12画', words: '星期、日期'},
+            {char: '礼', pinyin: 'lǐ', strokes: '5画', words: '礼物、礼貌'},
+            {char: '貌', pinyin: 'mào', strokes: '15画', words: '礼貌、面貌'},
+            {char: '爱', pinyin: 'ài', strokes: '10画', words: '爱心、可爱'},
+            // 第十八组
+            {char: '心', pinyin: 'xīn', strokes: '4画', words: '心里、开心'},
+            {char: '头', pinyin: 'tóu', strokes: '5画', words: '头发、点头'},
+            {char: '脸', pinyin: 'liǎn', strokes: '11画', words: '笑脸、脸蛋'},
+            {char: '眼', pinyin: 'yǎn', strokes: '11画', words: '眼睛、眼光'},
+            {char: '睛', pinyin: 'jīng', strokes: '12画', words: '眼睛、画龙点睛'},
+            {char: '嘴', pinyin: 'zuǐ', strokes: '16画', words: '嘴巴、嘴脸'},
+            {char: '巴', pinyin: 'ba', strokes: '4画', words: '嘴巴、尾巴'},
+            {char: '手', pinyin: 'shǒu', strokes: '4画', words: '小手、左手'},
+            {char: '足', pinyin: 'zú', strokes: '7画', words: '足球、手足'},
+            {char: '耳', pinyin: 'ěr', strokes: '6画', words: '耳朵、耳朵'},
+            // 第十九组
+            {char: '牙', pinyin: 'yá', strokes: '4画', words: '牙齿、牙刷'},
+            {char: '舌', pinyin: 'shé', strokes: '6画', words: '舌头、口舌'},
+            {char: '风', pinyin: 'fēng', strokes: '4画', words: '大风、风雨'},
+            {char: '雨', pinyin: 'yǔ', strokes: '8画', words: '雨天、下雨'},
+            {char: '雪', pinyin: 'xuě', strokes: '11画', words: '下雪、雪花'},
+            {char: '云', pinyin: 'yún', strokes: '4画', words: '白云、云朵'},
+            {char: '星', pinyin: 'xīng', strokes: '9画', words: '星星、星光'},
+            {char: '晴', pinyin: 'qíng', strokes: '12画', words: '晴天、晴朗'},
+            {char: '阴', pinyin: 'yīn', strokes: '6画', words: '阴天、阴雨'},
+            {char: '冷', pinyin: 'lěng', strokes: '7画', words: '寒冷、冷静'},
+            // 第二十组
+            {char: '热', pinyin: 'rè', strokes: '10画', words: '热爱、热情'},
+            {char: '暖', pinyin: 'nuǎn', strokes: '13画', words: '温暖、暖和'},
+            {char: '蓝', pinyin: 'lán', strokes: '13画', words: '蓝天、蓝色'},
+            {char: '绿', pinyin: 'lǜ', strokes: '11画', words: '绿色、绿草'},
+            {char: '红', pinyin: 'hóng', strokes: '6画', words: '红色、红花'},
+            {char: '黄', pinyin: 'huáng', strokes: '11画', words: '黄色、黄金'},
+            {char: '白', pinyin: 'bái', strokes: '5画', words: '白色、白云'},
+            {char: '黑', pinyin: 'hēi', strokes: '12画', words: '黑色、黑板'},
+            {char: '青', pinyin: 'qīng', strokes: '8画', words: '青草、青山'},
+            {char: '紫', pinyin: 'zǐ', strokes: '12画', words: '紫色、紫花'},
+        ];
+
+        const groupNames = [
+            '第一组', '第二组', '第三组', '第四组', '第五组',
+            '第六组', '第七组', '第八组', '第九组', '第十组',
+            '第十一组', '第十二组', '第十三组', '第十四组', '第十五组',
+            '第十六组', '第十七组', '第十八组', '第十九组', '第二十组'
+        ];
+
+        let currentFilter = 0;
+
+        function renderCards(startIndex, endIndex) {
+            const container = document.getElementById('cards');
+            container.innerHTML = '';
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-char">${cards[i].char}</div>
+                    <div class="card-pinyin">${cards[i].pinyin}</div>
+                    <div class="card-strokes">${cards[i].strokes}</div>
+                    <div class="card-words">${cards[i].words}</div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function filterGroup(group) {
+            currentFilter = group;
+            const container = document.getElementById('cards');
+            container.innerHTML = '';
+            
+            if (group === 0) {
+                // 全部显示
+                for (let g = 0; g < 20; g++) {
+                    const title = document.createElement('div');
+                    title.className = 'group-title';
+                    title.textContent = `📖 ${groupNames[g]}`;
+                    container.appendChild(title);
+                    
+                    const start = g * 10;
+                    const end = Math.min(start + 10, cards.length);
+                    for (let i = start; i < end; i++) {
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.innerHTML = `
+                            <div class="card-char">${cards[i].char}</div>
+                            <div class="card-pinyin">${cards[i].pinyin}</div>
+                            <div class="card-strokes">${cards[i].strokes}</div>
+                            <div class="card-words">${cards[i].words}</div>
+                        `;
+                        container.appendChild(card);
+                    }
+                }
+            } else {
+                const groupStart = (group - 1) * 4;
+                const groupEnd = Math.min(groupStart + 4, 20);
+                
+                for (let g = groupStart; g < groupEnd; g++) {
+                    const title = document.createElement('div');
+                    title.className = 'group-title';
+                    title.textContent = `📖 ${groupNames[g]}`;
+                    container.appendChild(title);
+                    
+                    const start = g * 10;
+                    const end = Math.min(start + 10, cards.length);
+                    for (let i = start; i < end; i++) {
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.innerHTML = `
+                            <div class="card-char">${cards[i].char}</div>
+                            <div class="card-pinyin">${cards[i].pinyin}</div>
+                            <div class="card-strokes">${cards[i].strokes}</div>
+                            <div class="card-words">${cards[i].words}</div>
+                        `;
+                        container.appendChild(card);
+                    }
+                }
+            }
+        }
+
+        // 默认显示全部
+        filterGroup(0);
+    </script>
+</body>
+</html>
